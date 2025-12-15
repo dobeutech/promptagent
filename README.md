@@ -69,6 +69,48 @@ Contributions, issues, and feature requests are welcome! Feel free to check the 
 - X/Twitter: [@kregenrek](https://x.com/kregenrek)
 - Bluesky: [@kevinkern.dev](https://bsky.app/profile/kevinkern.dev)
 
+## 🔒 Security & Infrastructure Review
+
+### Findings Summary
+
+**Critical Issues**: 1  
+**High Priority**: 3  
+**Medium Priority**: 3
+
+#### Critical
+- **Unsafe npx usage**: Scripts use `npx --yes` which auto-installs packages without verification
+
+#### High Priority
+- **Outdated dependencies**: TypeScript 4.9.5 (current: 5.x), missing security updates
+- **Missing base image pinning**: Dockerfile uses floating tag without digest
+- **Incomplete .gitignore**: Missing IDE, OS, and build artifact patterns
+
+#### Medium Priority
+- **No Node.js version enforcement**: Missing engines field in package.json
+- **Missing dev container features**: No Node.js version specified in devcontainer
+- **Incomplete package metadata**: Empty description, author, and repository fields
+
+### Validation Steps
+
+```bash
+# Check for outdated dependencies
+pnpm outdated
+
+# Security audit
+pnpm audit --audit-level=moderate
+
+# Validate dev container
+gitpod environment devcontainer validate
+
+# Check for secrets in git history
+git log --all --full-history --source -- '*/.env*'
+```
+
+### Cost Optimization
+- Add apt cleanup in Dockerfile to reduce image size (~50MB savings)
+- Use multi-stage builds if adding build tools
+- Consider using alpine-based images for production
+
 ## 📝 License
 
 [MIT License](https://github.com/instructa/ai-prompts/blob/main/LICENSE)
